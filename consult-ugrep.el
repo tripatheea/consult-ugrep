@@ -67,11 +67,11 @@ FIND-FILE is the file open function, defaulting to `find-file`."
 (defun consult-ugrep (&optional target initial)
   "Consult ugrep for query in TARGET file(s) with INITIAL input."
   (interactive)
-  (let* ((prompt-dir (consult--directory-prompt "Consult ugrep: " target))
-         (default-directory (cdr prompt-dir)))
+  (pcase-let* ((`(,prompt ,paths ,dir) (consult--directory-prompt "Consult ugrep: " target))
+          (default-directory dir))
     (consult--read (consult--async-command #'consult-ugrep--builder
                      (consult--async-map #'consult-ugrep--format))
-                   :prompt (car prompt-dir)
+                   :prompt prompt
                    :lookup #'consult--lookup-member
                    :state (consult-ugrep--grep-state)
                    :initial (consult--async-split-initial initial)
