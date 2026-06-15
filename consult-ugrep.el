@@ -49,9 +49,10 @@
   "Return the candidate position marker for CAND.
 FIND-FILE is the file open function, defaulting to `find-file`."
   (when cand
-    (let ((file (get-text-property 0 'filename cand))
-          (row (string-to-number (get-text-property 0 'row cand)))
-          (column (- (string-to-number (get-text-property 0 'column cand)) 1)))
+    (let* ((split (split-string cand ":"))
+               (file (car split))
+               (row (string-to-number (nth 1 split)))
+               (column (- (string-to-number (nth 2 split)) 1)))
     (consult--marker-from-line-column (funcall (or find-file #'find-file) file) row column))))
 
 (defun consult-ugrep--grep-state ()
@@ -69,12 +70,12 @@ FIND-FILE is the file open function, defaulting to `find-file`."
   (interactive)
   (pcase-let* ((`(,prompt ,paths ,dir) (consult--directory-prompt "Consult ugrep: " target))
           (default-directory dir))
-    (consult--read (consult--async-command #'consult-ugrep--builder
+    (consult--read (consult--process-collection #'consult-ugrep--builder
                      (consult--async-map #'consult-ugrep--format))
                    :prompt prompt
                    :lookup #'consult--lookup-member
                    :state (consult-ugrep--grep-state)
-                   :initial (consult--async-split-initial initial)
+                   :initial initial
                    :require-match t
                    :category 'file
                    :sort nil)))
